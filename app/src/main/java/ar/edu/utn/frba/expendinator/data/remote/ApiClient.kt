@@ -4,9 +4,14 @@ import android.content.Context
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.DefaultRequest
+import io.ktor.client.plugins.api.createClientPlugin
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.client.request.headers
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.json.Json
 
 object ApiClient {
@@ -48,7 +53,31 @@ object ApiClient {
      */
     fun isLoggedIn(): Boolean = !authToken.isNullOrEmpty()
 
+    private val _sessionExpired = MutableStateFlow(false)
+
+    /** Pasa a true cuando el servidor rechaza el token guardado (venció o ya no es válido). */
+    val sessionExpired = _sessionExpired.asStateFlow()
+
+    fun sessionExpiredHandled() {
+        _sessionExpired.value = false
+    }
+
+    private val sessionExpiry = createClientPlugin("SessionExpiry") {
+        onResponse { response ->
+            val sentToken = response.call.request.headers[HttpHeaders.Authorization]
+            // Solo cuenta si el rechazado es el token actual: un 401 del login (contraseña mal)
+            // o la respuesta atrasada de una sesión anterior no cierran nada.
+            if (response.status == HttpStatusCode.Unauthorized && authToken != null &&
+                sentToken == "Bearer $authToken"
+            ) {
+                logout()
+                _sessionExpired.value = true
+            }
+        }
+    }
+
     val client = HttpClient(CIO) {
+        install(sessionExpiry)
         engine {
             // El escaneo con IA puede tardar varios segundos
             requestTimeout = 60_000

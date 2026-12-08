@@ -45,6 +45,15 @@ class AuthViewModel : ViewModel() {
     private val client = ApiClient.client
     private val baseUrl = ApiClient.baseUrl
 
+    /** El éxito se atiende una sola vez; si quedara guardado, al volver al login se entraría solo. */
+    fun reset() {
+        _uiState.value = AuthUiState.Idle
+    }
+
+    fun showSessionExpired() {
+        _uiState.value = AuthUiState.Error("Tu sesión venció. Iniciá sesión de nuevo.")
+    }
+
     fun login(email: String, password: String) {
         viewModelScope.launch {
             _uiState.value = AuthUiState.Loading

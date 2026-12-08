@@ -132,7 +132,7 @@ fun AppNavHost(preferences: ThemePreferences, mode: ThemeMode) {
                         vm.refreshAll()
                         budgetVm.refresh()
                         nav.navigate(Dest.Main.route) {
-                            popUpTo(Dest.Login.route) { inclusive = true }
+                            popUpTo(nav.graph.id) { inclusive = true }
                         }
                     },
                     onNavigateToRegister = { nav.navigate(Dest.Register.route) }
@@ -146,7 +146,7 @@ fun AppNavHost(preferences: ThemePreferences, mode: ThemeMode) {
                         vm.refreshAll()
                         budgetVm.refresh()
                         nav.navigate(Dest.Main.route) {
-                            popUpTo(Dest.Register.route) { inclusive = true }
+                            popUpTo(nav.graph.id) { inclusive = true }
                         }
                     },
                     onNavigateToLogin = { nav.navigate(Dest.Login.route) }
@@ -164,7 +164,7 @@ fun AppNavHost(preferences: ThemePreferences, mode: ThemeMode) {
                     onLogout = {
                         ApiClient.logout()
                         nav.navigate(Dest.Login.route) {
-                            popUpTo(nav.graph.startDestinationId) { inclusive = true }
+                            popUpTo(nav.graph.id) { inclusive = true }
                             launchSingleTop = true
                         }
                     }
@@ -316,6 +316,19 @@ fun AppNavHost(preferences: ThemePreferences, mode: ThemeMode) {
                 )
             }
 
+        }
+
+        // Va después del NavHost para que el grafo de navegación ya exista.
+        val sessionExpired by ApiClient.sessionExpired.collectAsState()
+        LaunchedEffect(sessionExpired) {
+            if (sessionExpired) {
+                ApiClient.sessionExpiredHandled()
+                authVm.showSessionExpired()
+                nav.navigate(Dest.Login.route) {
+                    popUpTo(nav.graph.id) { inclusive = true }
+                    launchSingleTop = true
+                }
+            }
         }
     }
 }

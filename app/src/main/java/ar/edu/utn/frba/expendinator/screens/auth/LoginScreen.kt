@@ -32,7 +32,10 @@ fun LoginScreen(
     val isValid = email.isNotBlank() && password.length >= 6
 
     LaunchedEffect(uiState) {
-        if (uiState is AuthUiState.Success) onSuccess()
+        if (uiState is AuthUiState.Success) {
+            viewModel.reset()
+            onSuccess()
+        }
     }
 
     Column(
