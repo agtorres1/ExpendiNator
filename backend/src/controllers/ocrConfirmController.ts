@@ -14,23 +14,37 @@ export const OcrConfirmController = {
         return res.status(400).json({ error: "items es requerido y debe ser una lista" });
       }
 
-      const created = [];
-
-      for (const it of items) {
+      // Primero se revisan todos los ítems: si alguno está mal no se guarda ninguno
+      // y se le dice al usuario cuál corregir (antes se descartaban sin avisar).
+      const problems: string[] = [];
+      const valid = items.map((it: any, index: number) => {
         const title = it.title?.trim();
         const amount = Number(it.amount);
+        const label = title ? `"${title}"` : `${index + 1}`;
+        let date = "";
+        try {
+          date = sanitizeDateInput(it.date || new Date().toISOString());
+        } catch (err) {
+          problems.push(
+            (err as Error).message === "Fecha inexistente"
+              ? `Ítem ${label}: la fecha ${it.date} no existe en el calendario.`
+              : `Ítem ${label}: la fecha no es válida (usá DD/MM/AAAA).`
+          );
+        }
+        if (!title) problems.push(`Ítem ${label}: falta el título.`);
+        if (!Number.isFinite(amount)) problems.push(`Ítem ${label}: el monto no es válido.`);
+        return { it, title, amount, date };
+      });
+
+      if (problems.length > 0) {
+        return res.status(400).json({ error: problems.join(" ") });
+      }
+
+      const created = [];
+
+      for (const { it, title, amount, date } of valid) {
         const categoryName = it.categoryName || it.category || null;
         const categoryId = it.categoryId ?? null;
-        const dateCandidate = it.date || new Date().toISOString();
-
-        let normalizedDate: string;
-        try {
-          normalizedDate = sanitizeDateInput(dateCandidate);
-        } catch (err) {
-          continue;
-        }
-
-        if (!title || isNaN(amount)) continue;
 
         let categoryIdToPersist = null;
         if (categoryId !== null && categoryId !== undefined) {
@@ -49,7 +63,7 @@ export const OcrConfirmController = {
           user_id: userId,
           title,
           amount,
-          date: normalizedDate,
+          date,
           category_id: categoryIdToPersist
         });
 

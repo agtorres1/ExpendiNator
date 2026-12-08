@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.expendinator.screens.budgets
 
+import ar.edu.utn.frba.expendinator.utils.amountToText
+import ar.edu.utn.frba.expendinator.utils.parseAmount
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -173,7 +175,7 @@ fun BudgetCreateScreen(
                     label = stringResource(R.string.guardar),
                     onClick = {
                         val categoryId = selectedCategoryId?.toIntOrNull()
-                        val amount = amountText.toDoubleOrNull()
+                        val amount = parseAmount(amountText)
                         val period = BudgetPeriod.valueOf(selectedPeriod)
 
                         if (categoryId == null) {
@@ -236,7 +238,7 @@ fun BudgetEditScreen(
     val existing = budgets.firstOrNull { it.id == budgetId }
 
     var selectedCategoryId by rememberSaveable { mutableStateOf(existing?.category?.id) }
-    var amountText by rememberSaveable { mutableStateOf(existing?.limitAmount?.toString() ?: "") }
+    var amountText by rememberSaveable { mutableStateOf(existing?.limitAmount?.let(::amountToText) ?: "") }
     var selectedPeriod by rememberSaveable { mutableStateOf(existing?.period?.name ?: BudgetPeriod.MONTHLY.name) }
     var startDate by rememberSaveable { mutableStateOf(existing?.startDate ?: "") }
     var endDate by rememberSaveable { mutableStateOf(existing?.endDate ?: "") }
@@ -262,7 +264,7 @@ fun BudgetEditScreen(
     LaunchedEffect(existing) {
         existing?.let {
             selectedCategoryId = it.category.id
-            amountText = it.limitAmount.toString()
+            amountText = amountToText(it.limitAmount)
             selectedPeriod = it.period.name
             startDate = it.startDate
             endDate = it.endDate
@@ -371,7 +373,7 @@ fun BudgetEditScreen(
                     label = stringResource(R.string.guardar_cambios),
                     onClick = {
                         val categoryId = selectedCategoryId?.toIntOrNull()
-                        val amount = amountText.toDoubleOrNull()
+                        val amount = parseAmount(amountText)
                         val period = BudgetPeriod.valueOf(selectedPeriod)
 
                         if (categoryId == null) {

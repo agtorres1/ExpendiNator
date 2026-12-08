@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.expendinator.screens.expenses
 
+import ar.edu.utn.frba.expendinator.utils.amountToText
+import ar.edu.utn.frba.expendinator.utils.parseAmount
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -56,7 +58,7 @@ fun ExpenseDetailScreen(
     LaunchedEffect(isEditing) { onEditingChanged(isEditing) }
 
     var title by rememberSaveable { mutableStateOf(expense.title) }
-    var amountText by rememberSaveable { mutableStateOf(expense.amount.toString()) }
+    var amountText by rememberSaveable { mutableStateOf(amountToText(expense.amount)) }
     var selectedCategory by remember { mutableStateOf<Category?>(expense.category) }
 
 
@@ -66,7 +68,7 @@ fun ExpenseDetailScreen(
     val readOnly = !isEditing
 
     fun save() {
-        val amount = amountText.toDoubleOrNull()
+        val amount = parseAmount(amountText)
         if (title.isBlank() || amount == null || amount < 0) {
             return
         }
@@ -77,7 +79,7 @@ fun ExpenseDetailScreen(
 
     fun cancelEdit() {
         title = expense.title
-        amountText = expense.amount.toString()
+        amountText = amountToText(expense.amount)
         selectedCategory = expense.category
         isEditing = false
     }

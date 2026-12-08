@@ -34,7 +34,7 @@
     <string name="titulo">Título</string>
     <string name="monto_solo">Monto</string>
     <string name="agregar_categoria">Agregar categoría</string>
-    <string name="fecha_formato">Fecha (YYYY-MM-DD)</string>
+    <string name="fecha_formato">Fecha (DD/MM/AAAA)</string>
     <string name="nueva_categoria">Nueva categoría</string>
     <string name="keywords_separadas_por_coma">Keywords (separadas por coma)</string>
     <string name="crear">Crear</string>

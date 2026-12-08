@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.expendinator.screens.expenses
 
+import ar.edu.utn.frba.expendinator.utils.amountToText
+import ar.edu.utn.frba.expendinator.utils.parseAmount
 import ar.edu.utn.frba.expendinator.utils.peso
 import ar.edu.utn.frba.expendinator.utils.shortDate
 import androidx.compose.foundation.background
@@ -116,7 +118,7 @@ fun OcrReviewScreen(
                 is OcrUiState.Preview -> {
                     val preview = (state as OcrUiState.Preview)
                     ReceiptContent(
-                        data = preview.data, entries = preview.editable,
+                        data = preview.data, entries = preview.editable, error = preview.error,
                         onConfirm = { ocrVm.confirm(onDone = onConfirmed) }, onRetake = onRetake
                     ) { index, item ->
                         OcrItemEditor(
@@ -200,6 +202,7 @@ private fun ReceiptHeader(onBack: () -> Unit) {
 private fun ReceiptContent(
     data: OcrPreview, entries: List<OcrItem>,
     onConfirm: () -> Unit, onRetake: (() -> Unit)?,
+    error: String? = null,
     itemContent: @Composable (Int, OcrItem) -> Unit
 ) {
     val tokens = ExpendiTheme.colors
@@ -241,6 +244,7 @@ private fun ReceiptContent(
             item { Text(stringResource(R.string.editar_item_ayuda), style = MaterialTheme.typography.bodyMedium, color = muted) }
             itemsIndexed(entries, key = { index, _ -> index }) { index, item -> itemContent(index, item) }
         }
+        error?.let { WarningBanner(it) }
         PrimaryButton(stringResource(R.string.confirmar_y_guardar), onConfirm, Modifier.fillMaxWidth())
         onRetake?.let { SecondaryTextButton(stringResource(R.string.sacar_otra_foto), it, Modifier.fillMaxWidth()) }
         Spacer(Modifier.height(8.dp))
@@ -307,17 +311,16 @@ private fun OcrItemEditor(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
-            var amountText by rememberSaveable { mutableStateOf(item.amount.toString()) }
+            var amountText by rememberSaveable { mutableStateOf(amountToText(item.amount)) }
             OutlinedTextField(
                 colors = expendInputColors(),
                 shape = MaterialTheme.shapes.small,
                 value = amountText,
                 onValueChange = { txt ->
                     amountText = txt
-                    txt.replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() }?.let {
-                        onChange(item.copy(amount = it))
-                    }
+                    parseAmount(txt)?.let { onChange(item.copy(amount = it)) }
                 },
+                isError = parseAmount(amountText) == null,
                 label = { Text(stringResource(R.string.monto_solo)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
