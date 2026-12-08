@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+import { CategoryModel } from "../models/Category.js";
 import { ExpenseModel } from "../models/Expense.js";
 import { sanitizeDateInput } from "../utils/date.js";
 
@@ -28,6 +29,10 @@ export const ExpenseController = {
         normalizedDate = sanitizeDateInput(date);
       } catch (err) {
         return res.status(400).json({ error: "Fecha inválida" });
+      }
+
+      if (category_id && !(await CategoryModel.belongsToUser(req.userId!, category_id))) {
+        return res.status(400).json({ error: "Categoría no encontrada" });
       }
 
       const expense = await ExpenseModel.create({
@@ -79,6 +84,10 @@ export const ExpenseController = {
       const existing = await ExpenseModel.findByIdForUser(id, userId);
       if (!existing)
         return res.status(404).json({ error: "Gasto no encontrado" });
+
+      if (category_id != null && !(await CategoryModel.belongsToUser(userId, category_id))) {
+        return res.status(400).json({ error: "Categoría no encontrada" });
+      }
 
       const updated = await ExpenseModel.update({
         id,

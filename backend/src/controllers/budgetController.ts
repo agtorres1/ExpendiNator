@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { Budget, BudgetModel, BudgetPeriod } from "../models/Budget.js";
+import { CategoryModel } from "../models/Category.js";
 
 export const BudgetController = {
   async getAll(req: Request, res: Response) {
@@ -35,6 +36,10 @@ export const BudgetController = {
         return res
           .status(400)
           .json({ error: "period inválido (MONTHLY|WEEKLY|YEARLY)" });
+      }
+
+      if (!(await CategoryModel.belongsToUser(req.userId!, category_id))) {
+        return res.status(400).json({ error: "Categoría no encontrada" });
       }
 
       const budget: Budget = {
@@ -82,6 +87,10 @@ export const BudgetController = {
         return res
           .status(400)
           .json({ error: "period inválido (MONTHLY|WEEKLY|YEARLY)" });
+      }
+
+      if (!(await CategoryModel.belongsToUser(req.userId!, category_id))) {
+        return res.status(400).json({ error: "Categoría no encontrada" });
       }
 
       const updated = await BudgetModel.update({

@@ -32,7 +32,7 @@ export const ExpenseModel = {
       `SELECT e.id, e.title, e.amount, e.date,
               c.id AS category_id, c.name AS category_name, c.color AS category_color
          FROM expenses e
-         LEFT JOIN categories c ON e.category_id = c.id
+         LEFT JOIN categories c ON e.category_id = c.id AND c.user_id = e.user_id
         WHERE e.user_id = ?
         ORDER BY e.date DESC`,
       [userId]
@@ -78,7 +78,7 @@ export const ExpenseModel = {
       `SELECT e.id, e.title, e.amount, e.date,
             c.id AS category_id, c.name AS category_name, c.color AS category_color
        FROM expenses e
-       LEFT JOIN categories c ON e.category_id = c.id
+       LEFT JOIN categories c ON e.category_id = c.id AND c.user_id = e.user_id
       WHERE e.id = ? AND e.user_id = ?`,
       [id, user_id]
     );
@@ -102,7 +102,7 @@ export const ExpenseModel = {
       `SELECT e.id, e.title, e.amount, e.date,
               c.id AS category_id, c.name AS category_name, c.color AS category_color
          FROM expenses e
-         LEFT JOIN categories c ON e.category_id = c.id
+         LEFT JOIN categories c ON e.category_id = c.id AND c.user_id = e.user_id
         WHERE e.id = ? AND e.user_id = ?`,
       [id, userId]
     );
@@ -116,16 +116,16 @@ export const ExpenseModel = {
   ): Promise<ExpenseSummaryRow[]> {
     const sql = `
       SELECT
-        e.category_id,
+        c.id                                    AS category_id,
         COALESCE(c.name, 'Sin categoría')      AS category_name,
         c.color                                 AS category_color,
         SUM(e.amount)                           AS amount
       FROM expenses e
-      LEFT JOIN categories c ON c.id = e.category_id
+      LEFT JOIN categories c ON c.id = e.category_id AND c.user_id = e.user_id
       WHERE e.user_id = ?
         AND (? IS NULL OR e.date >= ?)
         AND (? IS NULL OR e.date <= ?)
-      GROUP BY e.category_id
+      GROUP BY c.id
       ORDER BY amount DESC;
     `;
 
