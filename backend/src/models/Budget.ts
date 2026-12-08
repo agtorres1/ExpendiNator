@@ -38,7 +38,7 @@ export const BudgetModel = {
       `SELECT b.id, b.limit_amount, b.period, b.start_date, b.end_date,
               c.id AS category_id, c.name AS category_name, c.color AS category_color
          FROM budgets b
-         JOIN categories c ON b.category_id = c.id
+         JOIN categories c ON b.category_id = c.id AND c.user_id = b.user_id
         WHERE b.user_id = ?
         ORDER BY b.start_date DESC, c.name ASC`,
       [userId]
@@ -80,7 +80,7 @@ export const BudgetModel = {
       `SELECT b.id, b.limit_amount, b.period, b.start_date, b.end_date,
               c.id AS category_id, c.name AS category_name, c.color AS category_color
          FROM budgets b
-         JOIN categories c ON b.category_id = c.id
+         JOIN categories c ON b.category_id = c.id AND c.user_id = b.user_id
         WHERE b.id = ? AND b.user_id = ?`,
       [id, b.user_id]
     );
@@ -133,7 +133,7 @@ export const BudgetModel = {
       `SELECT b.id, b.limit_amount, b.period, b.start_date, b.end_date,
               c.id AS category_id, c.name AS category_name, c.color AS category_color
          FROM budgets b
-         JOIN categories c ON b.category_id = c.id
+         JOIN categories c ON b.category_id = c.id AND c.user_id = b.user_id
         WHERE b.id = ? AND b.user_id = ?`,
       [b.id, b.user_id]
     );
@@ -191,6 +191,7 @@ export const BudgetModel = {
       FROM budgets b
       JOIN categories c
         ON c.id = b.category_id
+       AND c.user_id = b.user_id
       LEFT JOIN expenses e
         ON e.user_id = b.user_id
        AND e.category_id = b.category_id

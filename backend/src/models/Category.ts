@@ -75,6 +75,12 @@ export const CategoryModel = {
     return (rows as any[])[0] ?? null;
   },
 
+  /** Los ids vienen del cliente: hay que comprobar que la categoría sea de quien la usa. */
+  async belongsToUser(userId: number, id: unknown) {
+    const categoryId = Number(id);
+    return Number.isInteger(categoryId) && !!(await CategoryModel.findById(userId, categoryId));
+  },
+
   async findById(userId: number, id: number) {
     const [rows] = await pool.query(
       `SELECT id, name, color FROM categories WHERE user_id = ? AND id = ? LIMIT 1`,
