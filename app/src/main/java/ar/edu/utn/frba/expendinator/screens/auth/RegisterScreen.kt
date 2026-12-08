@@ -34,7 +34,10 @@ fun RegisterScreen(
     val isValid = email.isNotBlank() && password.length >= 6 && match
 
     LaunchedEffect(uiState) {
-        if (uiState is AuthUiState.Success) onSuccess()
+        if (uiState is AuthUiState.Success) {
+            viewModel.reset()
+            onSuccess()
+        }
     }
 
     Column(
