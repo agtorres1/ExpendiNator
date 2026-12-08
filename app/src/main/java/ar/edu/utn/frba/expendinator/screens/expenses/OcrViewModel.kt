@@ -62,11 +62,20 @@ class OcrViewModel : ViewModel() {
         pendingPhoto = uri
     }
 
-    /** Si hay una foto pendiente la manda a escanear; si no, usa el mock (útil para probar sin Azure). */
+    /**
+     * Si hay una foto pendiente la manda a escanear. La pantalla vuelve a llamar esto cada vez
+     * que Android la rearma (por ejemplo al girar el teléfono): en ese caso no hay foto pendiente
+     * y se conserva lo que ya se estaba mostrando.
+     */
     fun startScan(context: Context) {
         val uri = pendingPhoto
+        if (uri == null) {
+            // Solo pasa si Android cerró la app y se perdió la foto: avisar en vez de dejar la pantalla vacía.
+            if (_ui.value is OcrUiState.Idle) _ui.value = OcrUiState.Error("Se perdió la foto. Sacá otra.")
+            return
+        }
         pendingPhoto = null
-        if (uri != null) scanPhoto(context.applicationContext, uri) else loadMock()
+        scanPhoto(context.applicationContext, uri)
     }
 
     private fun scanPhoto(context: Context, uri: Uri) {
