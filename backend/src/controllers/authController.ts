@@ -2,10 +2,9 @@ import bcrypt from "bcrypt";
 import { Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import { DEFAULT_CATEGORIES } from "../config/defaultCategories.js";
+import { JWT_SECRET } from "../config/jwt.js";
 import { CategoryModel } from "../models/Category.js";
 import { UserModel } from "../models/User.js";
-
-const JWT_SECRET = process.env.JWT_SECRET || "secret";
 
 export const AuthController = {
   async register(req: Request, res: Response) {
