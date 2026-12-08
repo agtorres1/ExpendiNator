@@ -37,7 +37,12 @@ import kotlin.math.max
 sealed class OcrUiState {
     object Idle : OcrUiState()
     object Loading : OcrUiState()
-    data class Preview(val data: OcrPreview, val editable: SnapshotStateList<OcrItem>) : OcrUiState()
+    data class Preview(
+        val data: OcrPreview,
+        val editable: SnapshotStateList<OcrItem>,
+        /** Por qué no se pudo guardar; se muestra sin perder lo que el usuario corrigió. */
+        val error: String? = null
+    ) : OcrUiState()
     object Confirming : OcrUiState()
     object Confirmed : OcrUiState()
     data class Error(val message: String) : OcrUiState()
@@ -119,8 +124,8 @@ class OcrViewModel : ViewModel() {
         }
     }
 
-    private suspend fun serverError(resp: HttpResponse): String {
-        val fallback = "Scan failed (${resp.status.value})"
+    private suspend fun serverError(resp: HttpResponse, action: String = "Scan"): String {
+        val fallback = "$action failed (${resp.status.value})"
         return runCatching {
             Json.parseToJsonElement(resp.bodyAsText()).jsonObject["error"]?.jsonPrimitive?.content
         }.getOrNull() ?: fallback
@@ -166,13 +171,13 @@ class OcrViewModel : ViewModel() {
                     )
                 }
                 if (!resp.status.isSuccess()) {
-                    _ui.value = OcrUiState.Error("Confirm failed (${resp.status.value})")
+                    _ui.value = current.copy(error = serverError(resp, "Confirm"))
                     return@launch
                 }
                 _ui.value = OcrUiState.Confirmed
                 onDone()
             } catch (e: Exception) {
-                _ui.value = OcrUiState.Error(e.message ?: "Network error")
+                _ui.value = current.copy(error = e.message ?: "Network error")
             }
         }
     }
