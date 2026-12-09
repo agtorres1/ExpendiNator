@@ -21,6 +21,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import ar.edu.utn.frba.expendinator.utils.newestFirst
+import ar.edu.utn.frba.expendinator.utils.peso
 
 class ExpenseListViewModel : ViewModel() {
 
@@ -241,24 +243,12 @@ class ExpenseListViewModel : ViewModel() {
     }
 
     /**
-     * Obtiene los últimos N gastos formateados
+     * Obtiene los N gastos de fecha más reciente, formateados
      */
-    fun getLastExpenses(count: Int = 3): List<String> {
-        val sorted = uiState.value
-            .sortedByDescending { expense ->
-                // Ordenar por ID (más alto = más reciente)
-                expense.id.toIntOrNull() ?: 0
-            }
-
-        android.util.Log.d("LastExpenses", "=== Últimos gastos (ordenados por ID) ===")
-        sorted.take(count).forEach { expense ->
-            android.util.Log.d("LastExpenses", "ID: ${expense.id}, Título: ${expense.title}")
-        }
-
-        return sorted
+    fun getLastExpenses(count: Int = 3): List<String> =
+        newestFirst(uiState.value)
             .take(count)
-            .map { "${it.title} - $${String.format("%.2f", it.amount)}" }
-    }
+            .map { "${it.title} - ${peso(it.amount)}" }
 
     /**
      * Guarda los totales en SharedPreferences para que el widget los lea
@@ -266,8 +256,8 @@ class ExpenseListViewModel : ViewModel() {
     fun saveWidgetData(context: android.content.Context) {
         val prefs = context.getSharedPreferences("widget_data", android.content.Context.MODE_PRIVATE)
         prefs.edit().apply {
-            putString("total_today", String.format("%.2f", getTotalToday()))
-            putString("total_week", String.format("%.2f", getTotalWeek()))
+            putString("total_today", peso(getTotalToday()))
+            putString("total_week", peso(getTotalWeek()))
 
             val expenses = getLastExpenses(3)
             putString("expense_1", expenses.getOrNull(0) ?: "")

@@ -141,6 +141,5 @@
     <string name="autenticando">Ingresando…</string>
     <string name="color_opcion">Color %1$d</string>
     <string name="widget_hoy">Hoy</string>
-    <string name="widget_monto">$ %1$s</string>
     <string name="widget_cero">$ 0,00</string>
 </resources>
