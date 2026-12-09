@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import ar.edu.utn.frba.expendinator.utils.newestFirst
 import ar.edu.utn.frba.expendinator.utils.peso
+import ar.edu.utn.frba.expendinator.utils.widgetLine
 
 class ExpenseListViewModel : ViewModel() {
 
@@ -248,7 +249,7 @@ class ExpenseListViewModel : ViewModel() {
     fun getLastExpenses(count: Int = 3): List<String> =
         newestFirst(uiState.value)
             .take(count)
-            .map { "${it.title} - ${peso(it.amount)}" }
+            .map { widgetLine(it.date, it.title, peso(it.amount)) }
 
     /**
      * Guarda los totales en SharedPreferences para que el widget los lea

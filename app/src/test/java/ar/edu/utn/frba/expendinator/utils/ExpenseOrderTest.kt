@@ -18,4 +18,10 @@ class ExpenseOrderTest {
         )
         assertEquals(listOf("4", "1", "2", "3"), newestFirst(loaded).map { it.id })
     }
+
+    @Test
+    fun elRenglonDelWidgetMuestraLaFechaYNoPierdeElMonto() {
+        assertEquals("9 dic · Pan · $ 10", widgetLine("2026-12-09T03:00:00.000Z", "Pan", "$ 10"))
+        assertEquals("9 dic · Supermercado… · $ 10", widgetLine("2026-12-09", "Supermercado del barrio", "$ 10"))
+    }
 }
