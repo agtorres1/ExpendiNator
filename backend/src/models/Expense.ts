@@ -1,3 +1,4 @@
+import type { Pool, PoolConnection } from "mysql2/promise";
 import { pool } from "../config/db.js";
 
 export interface Expense {
@@ -41,17 +42,18 @@ export const ExpenseModel = {
     return (rows as ExpenseWithCategoryRow[]).map(mapRowToDto);
   },
 
-  async create(expense: Expense) {
+  // `db` permite que el insert forme parte de una transacción ya abierta
+  async create(expense: Expense, db: Pool | PoolConnection = pool) {
     const { user_id, title, amount, date, category_id } = expense;
 
-    const [result] = await pool.query(
+    const [result] = await db.query(
       `INSERT INTO expenses (user_id, title, amount, date, category_id)
        VALUES (?, ?, ?, ?, ?)`,
       [user_id, title, amount, date, category_id || null]
     );
 
     const id = (result as any).insertId as number;
-    return await ExpenseModel.findDtoByIdForUser(id, user_id);
+    return await ExpenseModel.findDtoByIdForUser(id, user_id, db);
   },
 
   async remove(id: number, userId: number) {
@@ -97,8 +99,8 @@ export const ExpenseModel = {
     return (rows as any[])[0] || null;
   },
 
-  async findDtoByIdForUser(id: number, userId: number) {
-    const [rows] = await pool.query(
+  async findDtoByIdForUser(id: number, userId: number, db: Pool | PoolConnection = pool) {
+    const [rows] = await db.query(
       `SELECT e.id, e.title, e.amount, e.date,
               c.id AS category_id, c.name AS category_name, c.color AS category_color
          FROM expenses e

@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+import { pool } from "../config/db.js";
 import { CategoryModel } from "../models/Category.js";
 import { ExpenseModel } from "../models/Expense.js";
 import { ReceiptScanModel } from "../models/ReceiptScan.js";
@@ -40,34 +41,44 @@ export const OcrConfirmController = {
         return res.status(400).json({ error: problems.join(" ") });
       }
 
+      // Todos los ítems se guardan en una transacción: o entran todos o ninguno,
+      // así reintentar después de un error no duplica gastos.
       const created = [];
+      const connection = await pool.getConnection();
+      try {
+        await connection.beginTransaction();
 
-      for (const { it, title, amount, date } of valid) {
-        const categoryName = it.categoryName || it.category || null;
-        const categoryId = it.categoryId ?? null;
+        for (const { it, title, amount, date } of valid) {
+          const categoryName = it.categoryName || it.category || null;
+          const categoryId = it.categoryId ?? null;
 
-        let categoryIdToPersist = null;
-        if (categoryId !== null && categoryId !== undefined) {
-          const cat = await CategoryModel.findById(userId, Number(categoryId));
-          if (cat) {
-            categoryIdToPersist = cat.id;
+          let categoryIdToPersist = null;
+          if (categoryId !== null && categoryId !== undefined) {
+            const cat = await CategoryModel.findById(userId, Number(categoryId));
+            if (cat) {
+              categoryIdToPersist = cat.id;
+            }
           }
+
+          if (!categoryIdToPersist && categoryName) {
+            const cat = await CategoryModel.findByName(userId, categoryName);
+            if (cat) categoryIdToPersist = cat.id;
+          }
+
+          const newExpense = await ExpenseModel.create(
+            { user_id: userId, title, amount, date, category_id: categoryIdToPersist },
+            connection
+          );
+
+          created.push(newExpense);
         }
 
-        if (!categoryIdToPersist && categoryName) {
-          const cat = await CategoryModel.findByName(userId, categoryName);
-          if (cat) categoryIdToPersist = cat.id;
-        }
-
-        const newExpense = await ExpenseModel.create({
-          user_id: userId,
-          title,
-          amount,
-          date,
-          category_id: categoryIdToPersist
-        });
-
-        created.push(newExpense);
+        await connection.commit();
+      } catch (err) {
+        await connection.rollback();
+        throw err;
+      } finally {
+        connection.release();
       }
 
       // Guardamos lo que el usuario confirmó/corrigió junto al escaneo original (feedback para evaluar y reentrenar)
