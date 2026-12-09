@@ -9,6 +9,7 @@ import ar.edu.utn.frba.expendinator.model.dto.ExpenseResponse
 import ar.edu.utn.frba.expendinator.model.dto.UpdateExpenseRequest
 import ar.edu.utn.frba.expendinator.models.Category
 import ar.edu.utn.frba.expendinator.models.Expense
+import ar.edu.utn.frba.expendinator.utils.isInLastSevenDays
 import io.ktor.client.call.body
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
@@ -223,20 +224,9 @@ class ExpenseListViewModel : ViewModel() {
      */
     fun getTotalWeek(): Double {
         val today = java.time.LocalDate.now()
-        val weekAgo = today.minusDays(7)
 
         return uiState.value
-            .filter {
-                try {
-                    // Extraer solo la fecha (YYYY-MM-DD) del timestamp
-                    val expenseDate = it.date.take(10)
-                    val parsed = java.time.LocalDate.parse(expenseDate)
-                    parsed.isAfter(weekAgo.minusDays(1)) &&
-                            parsed.isBefore(today.plusDays(1))
-                } catch (e: Exception) {
-                    false
-                }
-            }
+            .filter { isInLastSevenDays(it.date, today) }
             .sumOf { it.amount }
     }
 
