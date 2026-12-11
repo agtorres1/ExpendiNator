@@ -124,7 +124,6 @@ fun ExpenseDetailScreen(
                     onValueChange = {
                         amountText = it
                             .filter { ch -> ch.isDigit() || ch == '.' || ch == ',' }
-                            .replace(',', '.')
                     },
                     label = { Text(stringResource(R.string.monto)) },
                     singleLine = true,

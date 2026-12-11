@@ -121,7 +121,6 @@ fun BudgetCreateScreen(
                     onValueChange = {
                         amountText = it
                             .filter { ch -> ch.isDigit() || ch == '.' || ch == ',' }
-                            .replace(',', '.')
                     },
                     textStyle = ExpendiTheme.typography.amount,
                     label = { Text(stringResource(R.string.monto_limite)) },
@@ -319,7 +318,6 @@ fun BudgetEditScreen(
                     onValueChange = {
                         amountText = it
                             .filter { ch -> ch.isDigit() || ch == '.' || ch == ',' }
-                            .replace(',', '.')
                     },
                     textStyle = ExpendiTheme.typography.amount,
                     label = { Text(stringResource(R.string.monto_limite_simbolo)) },
