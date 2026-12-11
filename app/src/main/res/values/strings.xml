@@ -58,6 +58,10 @@
     <string name="volver">Volver</string>
     <string name="editar_presupuesto">Editar presupuesto</string>
     <string name="monto_limite_simbolo">Monto límite ($)</string>
+    <string name="eliminar_presupuesto">Eliminar presupuesto</string>
+    <string name="seguro_eliminar_presupuesto">¿Seguro que querés eliminar este presupuesto? Tus gastos no se borran.</string>
+    <string name="presupuesto_eliminado">Presupuesto eliminado</string>
+    <string name="no_se_pudo_eliminar_presupuesto">No se pudo eliminar el presupuesto</string>
     <string name="presupuesto_actualizado">Presupuesto actualizado</string>
     <string name="no_se_pudo_actualizar_presupuesto">No se pudo actualizar el presupuesto</string>
     <string name="sin_categorias_disponibles">Sin categorías disponibles</string>

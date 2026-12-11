@@ -9,6 +9,7 @@ import ar.edu.utn.frba.expendinator.model.dto.UpdateBudgetRequest
 import ar.edu.utn.frba.expendinator.models.BudgetPeriod
 import ar.edu.utn.frba.expendinator.models.Category
 import io.ktor.client.call.body
+import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.put
@@ -140,6 +141,17 @@ class BudgetViewModel : ViewModel() {
 
             if (!response.status.isSuccess()) return false
 
+            refresh()
+            true
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    suspend fun deleteBudget(budgetId: Int): Boolean {
+        return try {
+            val response = client.delete("$baseUrl/budgets/$budgetId")
+            if (!response.status.isSuccess()) return false
             refresh()
             true
         } catch (e: Exception) {

@@ -18,6 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -251,6 +252,9 @@ fun BudgetEditScreen(
     val fechaInicioValidacionText = stringResource(R.string.fecha_inicio_validacion)
     val presupuestoActualizadoText = stringResource(R.string.presupuesto_actualizado)
     val noSePudoActualizarPresupuestoText = stringResource(R.string.no_se_pudo_actualizar_presupuesto)
+    val presupuestoEliminadoText = stringResource(R.string.presupuesto_eliminado)
+    val noSePudoEliminarPresupuestoText = stringResource(R.string.no_se_pudo_eliminar_presupuesto)
+    var showDeleteDialog by remember { mutableStateOf(false) }
 
 
     LaunchedEffect(categories) {
@@ -416,6 +420,36 @@ fun BudgetEditScreen(
         }
 
         SecondaryTextButton(stringResource(R.string.cancelar), onCancel, Modifier.fillMaxWidth())
+        TextButton(
+            onClick = { showDeleteDialog = true },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(stringResource(R.string.eliminar_presupuesto), color = MaterialTheme.colorScheme.error)
+        }
+    }
+
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            title = { Text(stringResource(R.string.eliminar_presupuesto)) },
+            text = { Text(stringResource(R.string.seguro_eliminar_presupuesto)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDeleteDialog = false
+                    scope.launch {
+                        if (budgetVm.deleteBudget(budgetId.toInt())) {
+                            showSuccessToast(context, presupuestoEliminadoText)
+                            onSaved()
+                        } else {
+                            showErrorToast(context, noSePudoEliminarPresupuestoText)
+                        }
+                    }
+                }) { Text(stringResource(R.string.borrar)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteDialog = false }) { Text(stringResource(R.string.cancelar)) }
+            }
+        )
     }
 }
 
