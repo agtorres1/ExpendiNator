@@ -70,7 +70,7 @@ class AuthViewModel : ViewModel() {
                     ApiClient.authToken = body.token
                     _uiState.value = AuthUiState.Success
                 } else {
-                    _uiState.value = AuthUiState.Error("Login failed (${response.status.value})")
+                    _uiState.value = AuthUiState.Error(loginErrorMessage(response.status.value))
                 }
             } catch (e: UnknownHostException) {
                 _uiState.value = AuthUiState.Error("No se puede resolver el host. ¿Base URL correcta?")
@@ -107,7 +107,7 @@ class AuthViewModel : ViewModel() {
                     ApiClient.authToken = body.token
                     _uiState.value = AuthUiState.Success
                 } else {
-                    _uiState.value = AuthUiState.Error("Registration failed (${response.status.value})")
+                    _uiState.value = AuthUiState.Error(registerErrorMessage(response.status.value))
                 }
             } catch (e: UnknownHostException) {
                 _uiState.value = AuthUiState.Error("No se puede resolver el host. ¿Base URL correcta?")

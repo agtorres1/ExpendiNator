@@ -135,7 +135,10 @@ fun AppNavHost(preferences: ThemePreferences, mode: ThemeMode) {
                             popUpTo(nav.graph.id) { inclusive = true }
                         }
                     },
-                    onNavigateToRegister = { nav.navigate(Dest.Register.route) }
+                    onNavigateToRegister = {
+                        authVm.reset()
+                        nav.navigate(Dest.Register.route)
+                    }
                 )
             }
 
@@ -149,7 +152,10 @@ fun AppNavHost(preferences: ThemePreferences, mode: ThemeMode) {
                             popUpTo(nav.graph.id) { inclusive = true }
                         }
                     },
-                    onNavigateToLogin = { nav.navigate(Dest.Login.route) }
+                    onNavigateToLogin = {
+                        authVm.reset()
+                        nav.navigate(Dest.Login.route)
+                    }
                 )
             }
 
