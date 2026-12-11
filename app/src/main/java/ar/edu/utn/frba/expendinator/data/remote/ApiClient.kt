@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.expendinator.data.remote
 
 import android.content.Context
+import ar.edu.utn.frba.ExpendinatorApp.widget.ExpendinatorWidget
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.DefaultRequest
@@ -42,10 +43,11 @@ object ApiClient {
     }
 
     /**
-     * Cerrar sesión (limpiar token)
+     * Cerrar sesión (limpiar token y lo que muestra el widget)
      */
     fun logout() {
         authToken = null
+        appContext?.let { ExpendinatorWidget.clearData(it) }
     }
 
     /**

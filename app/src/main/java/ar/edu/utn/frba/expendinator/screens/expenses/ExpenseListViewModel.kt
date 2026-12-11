@@ -49,6 +49,12 @@ class ExpenseListViewModel : ViewModel() {
         }
     }
 
+    /** Olvida los datos del usuario que cierra sesión. */
+    fun clear() {
+        _uiState.value = emptyList()
+        _categories.value = emptyList()
+    }
+
     private suspend fun loadCategories() {
         try {
             val resp = client.get("$baseUrl/categories")
@@ -245,6 +251,7 @@ class ExpenseListViewModel : ViewModel() {
      * Guarda los totales en SharedPreferences para que el widget los lea
      */
     fun saveWidgetData(context: android.content.Context) {
+        if (!ApiClient.isLoggedIn()) return
         val prefs = context.getSharedPreferences("widget_data", android.content.Context.MODE_PRIVATE)
         prefs.edit().apply {
             putString("total_today", peso(getTotalToday()))

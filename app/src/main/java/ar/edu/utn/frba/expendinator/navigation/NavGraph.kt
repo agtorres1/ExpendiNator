@@ -163,6 +163,8 @@ fun AppNavHost(preferences: ThemePreferences, mode: ThemeMode) {
                     onCategories = { nav.navigate(Dest.Categories.route) { launchSingleTop = true } },
                     onLogout = {
                         ApiClient.logout()
+                        vm.clear()
+                        budgetVm.clear()
                         nav.navigate(Dest.Login.route) {
                             popUpTo(nav.graph.id) { inclusive = true }
                             launchSingleTop = true
@@ -323,6 +325,8 @@ fun AppNavHost(preferences: ThemePreferences, mode: ThemeMode) {
         LaunchedEffect(sessionExpired) {
             if (sessionExpired) {
                 ApiClient.sessionExpiredHandled()
+                vm.clear()
+                budgetVm.clear()
                 authVm.showSessionExpired()
                 nav.navigate(Dest.Login.route) {
                     popUpTo(nav.graph.id) { inclusive = true }

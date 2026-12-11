@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ExpendinatorApp.widget
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
@@ -37,6 +38,14 @@ class ExpendinatorWidget : AppWidgetProvider() {
     companion object {
         private const val ACTION_SCAN = "ar.edu.utn.frba.expendinator.ACTION_SCAN"
         private const val ACTION_OPEN_APP = "ar.edu.utn.frba.expendinator.ACTION_OPEN_APP"
+
+        /** Borra lo guardado y redibuja: sin sesión no deben quedar gastos a la vista. */
+        fun clearData(context: Context) {
+            context.getSharedPreferences("widget_data", Context.MODE_PRIVATE).edit().clear().apply()
+            val manager = AppWidgetManager.getInstance(context)
+            manager.getAppWidgetIds(ComponentName(context, ExpendinatorWidget::class.java))
+                .forEach { updateAppWidget(context, manager, it) }
+        }
 
         fun updateAppWidget(
             context: Context,

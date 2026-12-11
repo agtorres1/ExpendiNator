@@ -47,6 +47,11 @@ class BudgetViewModel : ViewModel() {
         refresh()
     }
 
+    /** Olvida los datos del usuario que cierra sesión. */
+    fun clear() {
+        _budgets.value = emptyList()
+    }
+
     fun refresh() {
         viewModelScope.launch {
             try {
