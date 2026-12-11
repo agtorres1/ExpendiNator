@@ -2,6 +2,20 @@ import { Request, Response } from "express";
 import { Budget, BudgetModel, BudgetPeriod } from "../models/Budget.js";
 import { CategoryModel } from "../models/Category.js";
 
+/** Devuelve el mensaje de error si el límite o las fechas no tienen sentido, o null si está bien. */
+function validateBudgetValues(limit: unknown, start: unknown, end: unknown): string | null {
+  const amount = Number(limit);
+  if (!Number.isFinite(amount) || amount <= 0)
+    return "limit_amount debe ser un número mayor a 0";
+  const dateOk = (v: unknown) =>
+    /^\d{4}-\d{2}-\d{2}$/.test(String(v)) && !Number.isNaN(Date.parse(String(v)));
+  if (!dateOk(start) || !dateOk(end))
+    return "start_date y end_date deben tener formato AAAA-MM-DD";
+  if (String(start) > String(end))
+    return "start_date no puede ser posterior a end_date";
+  return null;
+}
+
 export const BudgetController = {
   async getAll(req: Request, res: Response) {
     try {
@@ -30,6 +44,9 @@ export const BudgetController = {
             "category_id, limit_amount, period, start_date y end_date son requeridos",
         });
       }
+
+      const invalid = validateBudgetValues(limit_amount, start_date, end_date);
+      if (invalid) return res.status(400).json({ error: invalid });
 
       const validPeriods: BudgetPeriod[] = ["MONTHLY", "WEEKLY", "YEARLY"];
       if (!validPeriods.includes(period)) {
@@ -81,6 +98,9 @@ export const BudgetController = {
       const existing = await BudgetModel.findByIdForUser(id, req.userId!);
       if (!existing)
         return res.status(404).json({ error: "Presupuesto no encontrado" });
+
+      const invalid = validateBudgetValues(limit_amount, start_date, end_date);
+      if (invalid) return res.status(400).json({ error: invalid });
 
       const validPeriods: BudgetPeriod[] = ["MONTHLY", "WEEKLY", "YEARLY"];
       if (!validPeriods.includes(period)) {
