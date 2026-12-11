@@ -51,7 +51,7 @@ class BudgetViewModel : ViewModel() {
         viewModelScope.launch {
             try {
                 // Usamos el endpoint de uso de presupuestos
-                val resp = client.get("$baseUrl/budgets/usage?active=true")
+                val resp = client.get("$baseUrl/budgets/usage")
                 val dtos = resp.body<List<BudgetUsageResponse>>()
 
                 _budgets.value = dtos.map { dto ->

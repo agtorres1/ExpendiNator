@@ -2,6 +2,9 @@ package ar.edu.utn.frba.expendinator.screens.budgets
 
 import ar.edu.utn.frba.expendinator.utils.peso
 import ar.edu.utn.frba.expendinator.utils.monthName
+import ar.edu.utn.frba.expendinator.utils.shortDate
+import ar.edu.utn.frba.expendinator.utils.budgetTiming
+import ar.edu.utn.frba.expendinator.utils.BudgetTiming
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -44,7 +47,7 @@ private fun BudgetContent(budgets: List<BudgetUsageUi>, onNew: () -> Unit, onBud
     val today = LocalDate.now()
     val monthly = budgets.filter {
         it.period == BudgetPeriod.MONTHLY &&
-            it.startDate.take(10) <= today.toString() && it.endDate.take(10) >= today.toString()
+            budgetTiming(it.startDate, it.endDate, today) == BudgetTiming.CURRENT
     }
     val limit = monthly.sumOf { it.limitAmount }
     val used = monthly.sumOf { it.spent }
@@ -87,18 +90,23 @@ private fun BudgetContent(budgets: List<BudgetUsageUi>, onNew: () -> Unit, onBud
         if (budgets.isEmpty()) item {
             Text(stringResource(R.string.sin_presupuestos), color = muted, style = MaterialTheme.typography.bodyMedium)
         }
-        items(budgets, key = { it.id }) { budget ->
+        // Primero los vigentes, después los futuros y al final los vencidos
+        val sorted = budgets.sortedBy { budgetTiming(it.startDate, it.endDate, today) }
+        items(sorted, key = { it.id }) { budget ->
+            val timing = budgetTiming(budget.startDate, budget.endDate, today)
             val remaining = budget.limitAmount - budget.spent
             val progress = if (budget.limitAmount > 0) (budget.spent / budget.limitAmount).toFloat() else 0f
             val categoryColor = tokens.category(budget.category.color)
             val status = when {
+                timing == BudgetTiming.FUTURE -> stringResource(R.string.todavia_no_empezo)
                 remaining < 0 -> stringResource(R.string.excedido_monto, peso(-remaining))
+                timing == BudgetTiming.EXPIRED -> stringResource(R.string.sobraron_monto, peso(remaining))
                 progress >= .8f -> stringResource(R.string.cerca_limite)
                 else -> stringResource(R.string.quedan_monto, peso(remaining))
             }
             val statusColor = when {
                 remaining < 0 -> tokens.warning
-                progress >= .8f -> tokens.onWarningContainer
+                progress >= .8f && timing == BudgetTiming.CURRENT -> tokens.onWarningContainer
                 else -> muted
             }
             ExpendiCard(Modifier.fillMaxWidth(), { onBudgetClicked(budget) }, radius = 20.dp,
@@ -118,6 +126,14 @@ private fun BudgetContent(budgets: List<BudgetUsageUi>, onNew: () -> Unit, onBud
                         }
                         Text(status, color = statusColor, style = MaterialTheme.typography.bodySmall)
                     }
+                    val timingLabel = when (timing) {
+                        BudgetTiming.CURRENT -> R.string.vigente
+                        BudgetTiming.FUTURE -> R.string.futuro
+                        BudgetTiming.EXPIRED -> R.string.vencido
+                    }
+                    Text(stringResource(R.string.vigencia_presupuesto, stringResource(timingLabel),
+                        shortDate(budget.startDate), shortDate(budget.endDate)),
+                        color = muted, style = MaterialTheme.typography.bodySmall)
                     ProgressBar(progress, categoryColor)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(peso(budget.spent), style = ExpendiTheme.typography.amount)
