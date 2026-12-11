@@ -50,8 +50,8 @@ class ExpendinatorWidget : AppWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.widget_expendinator)
 
             // Configurar textos
-            views.setTextViewText(R.id.widget_total_today, context.getString(R.string.widget_monto, widgetData.totalToday))
-            views.setTextViewText(R.id.widget_total_week, context.getString(R.string.widget_monto, widgetData.totalWeek))
+            views.setTextViewText(R.id.widget_total_today, widgetData.totalToday)
+            views.setTextViewText(R.id.widget_total_week, widgetData.totalWeek)
 
 
             // Últimos gastos
@@ -95,8 +95,8 @@ class ExpendinatorWidget : AppWidgetProvider() {
             // Leer datos guardados por el ViewModel
             val prefs = context.getSharedPreferences("widget_data", Context.MODE_PRIVATE)
 
-            val totalToday = prefs.getString("total_today", "0.00") ?: "0.00"
-            val totalWeek = prefs.getString("total_week", "0.00") ?: "0.00"
+            val totalToday = prefs.getString("total_today", null) ?: context.getString(R.string.widget_cero)
+            val totalWeek = prefs.getString("total_week", null) ?: context.getString(R.string.widget_cero)
             val expense1 = prefs.getString("expense_1", "") ?: ""
             val expense2 = prefs.getString("expense_2", "") ?: ""
             val expense3 = prefs.getString("expense_3", "") ?: ""
