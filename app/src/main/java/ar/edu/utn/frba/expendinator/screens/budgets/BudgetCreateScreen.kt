@@ -1,6 +1,8 @@
 package ar.edu.utn.frba.expendinator.screens.budgets
 
 import ar.edu.utn.frba.expendinator.utils.amountToText
+import ar.edu.utn.frba.expendinator.utils.cleanAmountInput
+import ar.edu.utn.frba.expendinator.utils.AmountVisualTransformation
 import ar.edu.utn.frba.expendinator.utils.parseAmount
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -118,14 +120,12 @@ fun BudgetCreateScreen(
                     colors = expendInputColors(),
                     shape = MaterialTheme.shapes.small,
                     value = amountText,
-                    onValueChange = {
-                        amountText = it
-                            .filter { ch -> ch.isDigit() || ch == '.' || ch == ',' }
-                    },
+                    onValueChange = { amountText = cleanAmountInput(it) },
+                    visualTransformation = AmountVisualTransformation(),
                     textStyle = ExpendiTheme.typography.amount,
                     label = { Text(stringResource(R.string.monto_limite)) },
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -315,14 +315,12 @@ fun BudgetEditScreen(
                     colors = expendInputColors(),
                     shape = MaterialTheme.shapes.small,
                     value = amountText,
-                    onValueChange = {
-                        amountText = it
-                            .filter { ch -> ch.isDigit() || ch == '.' || ch == ',' }
-                    },
+                    onValueChange = { amountText = cleanAmountInput(it) },
+                    visualTransformation = AmountVisualTransformation(),
                     textStyle = ExpendiTheme.typography.amount,
                     label = { Text(stringResource(R.string.monto_limite_simbolo)) },
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth()
                 )
 

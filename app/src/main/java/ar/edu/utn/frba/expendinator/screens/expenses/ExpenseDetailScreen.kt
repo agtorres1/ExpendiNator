@@ -2,6 +2,8 @@ package ar.edu.utn.frba.expendinator.screens.expenses
 
 import ar.edu.utn.frba.expendinator.utils.amountToText
 import ar.edu.utn.frba.expendinator.utils.parseAmount
+import ar.edu.utn.frba.expendinator.utils.cleanAmountInput
+import ar.edu.utn.frba.expendinator.utils.AmountVisualTransformation
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -121,15 +123,13 @@ fun ExpenseDetailScreen(
                     shape = MaterialTheme.shapes.small,
                     value = amountText,
                     textStyle = ExpendiTheme.typography.amount,
-                    onValueChange = {
-                        amountText = it
-                            .filter { ch -> ch.isDigit() || ch == '.' || ch == ',' }
-                    },
+                    onValueChange = { amountText = cleanAmountInput(it) },
+                    visualTransformation = AmountVisualTransformation(),
                     label = { Text(stringResource(R.string.monto)) },
                     singleLine = true,
                     readOnly = readOnly,
                     enabled = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth()
                 )
 

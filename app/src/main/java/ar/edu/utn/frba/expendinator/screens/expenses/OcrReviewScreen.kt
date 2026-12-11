@@ -2,6 +2,8 @@ package ar.edu.utn.frba.expendinator.screens.expenses
 
 import ar.edu.utn.frba.expendinator.utils.amountToText
 import ar.edu.utn.frba.expendinator.utils.parseAmount
+import ar.edu.utn.frba.expendinator.utils.cleanAmountInput
+import ar.edu.utn.frba.expendinator.utils.AmountVisualTransformation
 import ar.edu.utn.frba.expendinator.utils.peso
 import ar.edu.utn.frba.expendinator.utils.shortDate
 import androidx.compose.foundation.background
@@ -317,9 +319,10 @@ private fun OcrItemEditor(
                 shape = MaterialTheme.shapes.small,
                 value = amountText,
                 onValueChange = { txt ->
-                    amountText = txt
-                    parseAmount(txt)?.let { onChange(item.copy(amount = it)) }
+                    amountText = cleanAmountInput(txt, allowNegative = true)
+                    parseAmount(amountText)?.let { onChange(item.copy(amount = it)) }
                 },
+                visualTransformation = AmountVisualTransformation(),
                 isError = parseAmount(amountText) == null,
                 label = { Text(stringResource(R.string.monto_solo)) },
                 singleLine = true,
